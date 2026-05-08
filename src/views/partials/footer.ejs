@@ -1,0 +1,87 @@
+  </main>
+</div><!-- /app-layout -->
+
+<!-- ===== МОБИЛЬНАЯ НИЖНЯЯ НАВИГАЦИЯ ===== -->
+<nav class="mobile-bottom-nav" aria-label="Навигация">
+  <a href="/" class="mobile-nav-btn">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    Главная
+  </a>
+  <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+    <a href="/profile/<%= currentUser.username %>" class="mobile-nav-btn">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+      Профиль
+    </a>
+    <a href="/premium" class="mobile-nav-btn" style="color:<%= currentUser.isPremium ? '#ffd60a' : '' %>">
+      <svg viewBox="0 0 36 36" width="24" height="24"><path d="M18 4 L6 14 L2 28 L18 22 L34 28 L30 14 Z" fill="<%= currentUser.isPremium ? '#ffd60a' : 'currentColor' %>" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/><circle cx="18" cy="4" r="2.5" fill="#fff" opacity="0.8"/><circle cx="6" cy="14" r="2" fill="#fff" opacity="0.7"/><circle cx="30" cy="14" r="2" fill="#fff" opacity="0.7"/></svg>
+      Premium
+    </a>
+    <a href="/settings" class="mobile-nav-btn">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.02 7.02 0 0 0-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.47.47 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.37 1.04.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.57 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.47.47 0 0 0-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+      Настройки
+    </a>
+  <% } else { %>
+    <a href="/login" class="mobile-nav-btn">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z"/></svg>
+      Войти
+    </a>
+  <% } %>
+</nav>
+
+  <!-- Лайтбокс для изображений -->
+  <div id="imgLightbox" onclick="this.style.display='none'">
+    <img id="imgLightboxImg" src="" alt=""/>
+  </div>
+
+  <script src="/js/apple-emoji.js"></script>
+  <script src="/js/effects.js"></script>
+  <script src="/js/image-crop.js"></script>
+  <script src="/js/emoji-picker.js"></script>
+  <script src="/js/main.js"></script>
+  <script>
+  // Применяем тему (на случай если скрипт в head не успел)
+  (function(){
+    var t = localStorage.getItem('txit_theme') || 'dark';
+    if (t === 'light') document.documentElement.classList.add('theme-light');
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+  // Открыть изображение в лайтбоксе
+  function openImg(src) {
+    document.getElementById('imgLightboxImg').src = src;
+    document.getElementById('imgLightbox').style.display = 'flex';
+  }
+
+  // Голосование AJAX
+  async function votePoll(pollId, optionId, btn) {
+    try {
+      const res = await fetch('/polls/' + pollId + '/vote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ optionId }),
+      });
+      if (!res.ok) { const d = await res.json(); alert(d.error || 'Ошибка'); return; }
+      const data = await res.json();
+      const block = btn.closest('.poll-block');
+      if (!block) return;
+      const optBtns = block.querySelectorAll('.poll-option-btn');
+      optBtns.forEach((b, i) => {
+        const opt = data.options[i];
+        if (!opt) return;
+        const div = document.createElement('div');
+        div.className = 'poll-result' + (opt.id === data.votedOptionId ? ' poll-result-voted' : '');
+        div.innerHTML =
+          '<div class="poll-result-bar" style="width:' + opt.pct + '%"></div>' +
+          '<div class="poll-result-text"><span>' + b.textContent.trim() + '</span>' +
+          '<span class="poll-pct">' + opt.pct + '%</span></div>';
+        b.replaceWith(div);
+      });
+      const meta = block.querySelector('.poll-meta');
+      if (meta) {
+        const t = data.total;
+        meta.textContent = t + ' голос' + (t===1?'':t>=2&&t<=4?'а':'ов');
+      }
+    } catch(e) { console.error(e); }
+  }
+  </script>
+</body>
+</html>

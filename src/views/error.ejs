@@ -1,0 +1,13 @@
+<%- include('partials/header') %>
+
+<div class="auth-container">
+  <div class="auth-card" style="text-align:center">
+    <div style="font-size:64px;margin-bottom:16px"><%- emojiImg('😕', 'ae') %></div>
+    <div class="auth-logo" style="margin-bottom:8px">TXit</div>
+    <h1 class="auth-title" style="margin-bottom:8px">Упс!</h1>
+    <p style="color:var(--label-tertiary);margin-bottom:28px;font-size:15px"><%= message || 'Что-то пошло не так' %></p>
+    <a href="/" class="btn btn-primary">На главную</a>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

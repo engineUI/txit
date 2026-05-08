@@ -1,0 +1,151 @@
+<%
+  const VERIFIED_SVG = '<svg viewBox="0 0 22 22" width="20" height="20" style="fill:var(--accent);vertical-align:-3px;margin-left:4px"><path d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568s-.969.854-1.24 1.44c-.608-.223-1.267-.272-1.902-.14-.635.13-1.22.436-1.69.882-.445.47-.749 1.055-.878 1.688-.13.633-.08 1.29.144 1.896-.587.274-1.087.705-1.443 1.245-.356.54-.555 1.17-.574 1.817.02.647.218 1.276.574 1.817.356.54.856.972 1.443 1.245-.224.606-.274 1.263-.144 1.896.13.634.433 1.218.877 1.688.47.443 1.054.747 1.687.878.633.132 1.29.084 1.897-.136.274.586.705 1.084 1.246 1.439.54.354 1.17.551 1.816.569.647-.016 1.276-.213 1.817-.567s.972-.854 1.245-1.44c.604.239 1.266.296 1.903.164.636-.132 1.22-.447 1.68-.907.46-.46.776-1.044.908-1.681s.075-1.299-.165-1.903c.586-.274 1.084-.705 1.439-1.246.354-.54.551-1.17.569-1.816zM9.662 14.85l-3.429-3.428 1.293-1.302 2.072 2.072 4.4-4.794 1.347 1.246z"/></svg>';
+  const PREMIUM_SVG = '<svg viewBox="0 0 36 36" width="18" height="18" style="vertical-align:-2px;margin-left:3px"><path d="M18 4 L6 14 L2 28 L18 22 L34 28 L30 14 Z" fill="#ffd60a" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/><circle cx="18" cy="4" r="2.5" fill="#fff" opacity="0.9"/><circle cx="6" cy="14" r="2" fill="#fff" opacity="0.8"/><circle cx="30" cy="14" r="2" fill="#fff" opacity="0.8"/></svg>';
+  const isOwner = currentUser && currentUser.id === profileUser.id;
+%>
+<%- include('partials/header') %>
+
+<div class="feed-layout">
+  <div class="profile-card" style="padding:0;overflow:hidden">
+
+    <!-- ── Баннер ── -->
+    <div class="profile-banner" id="profileBanner"
+      style="<%= (profileUser.isPremium && profileUser.banner) ? 'background-image:url('+profileUser.banner+')' : '' %>">
+      <% if (isOwner && profileUser.isPremium) { %>
+        <label class="banner-upload-btn" title="Изменить баннер" id="bannerUploadBtn">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Изменить баннер
+          <input type="file" accept="image/*" style="display:none" id="bannerFileInput"/>
+        </label>
+      <% } %>
+    </div>
+
+    <div style="padding:16px 20px 20px;position:relative">
+
+      <!-- ── Аватар ── -->
+      <div class="profile-avatar-wrap">
+        <% if (profileUser.avatar) { %>
+          <img src="<%= profileUser.avatar %>" alt="Аватар" class="profile-avatar-img"
+            style="<%= profileUser.isPremium && profileUser.premiumColor ? 'border-color:'+profileUser.premiumColor : '' %>"/>
+        <% } else { %>
+          <div class="profile-avatar profile-avatar-letter"
+            style="<%= profileUser.isPremium && profileUser.premiumColor ? 'background:'+profileUser.premiumColor : '' %>">
+            <%= profileUser.displayName[0].toUpperCase() %>
+          </div>
+        <% } %>
+        <% if (isOwner) { %>
+          <label class="avatar-edit-btn" title="Изменить аватар">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <input type="file" accept="image/*" style="display:none" id="avatarFileInput"/>
+          </label>
+        <% } %>
+      </div>
+
+      <div style="margin-top:8px">
+        <h1 class="profile-name" style="<%= profileUser.isPremium && profileUser.premiumColor ? 'color:'+profileUser.premiumColor : '' %>">
+          <%= profileUser.displayName %>
+          <% if (profileUser.isVerified) { %><%- VERIFIED_SVG %><% } %>
+          <% if (profileUser.isPremium) { %><%- PREMIUM_SVG %><% } %>
+        </h1>
+        <p class="profile-username">
+          @<%= profileUser.username %>
+          <% if (profileUser.isPremium && profileUser.premiumStatus) { %>
+            <span class="premium-status"><%= profileUser.premiumStatus %></span>
+          <% } %>
+        </p>
+      </div>
+
+      <% if (profileUser.bio) { %>
+        <p class="profile-bio"><%- renderEmojis(profileUser.bio) %></p>
+      <% } %>
+
+      <p class="profile-joined">
+        <%- emojiImg('📅') %> На TXit с <%= new Date(profileUser.createdAt).toLocaleDateString('ru-RU',{month:'long',year:'numeric'}) %>
+      </p>
+
+      <div class="profile-stats">
+        <div class="profile-stat">
+          <span class="profile-stat-num"><%= posts.length %></span>
+          <span class="profile-stat-label">постов</span>
+        </div>
+        <div class="profile-stat">
+          <span class="profile-stat-num"><%= formatCount(profileUser.followersCount||0) %></span>
+          <span class="profile-stat-label">подписчиков</span>
+        </div>
+      </div>
+
+      <% if (isOwner) { %>
+        <div style="margin-top:14px">
+          <% if (profileUser.isPremium) { %>
+            <a href="/premium" class="btn premium-btn-active">
+              <svg viewBox="0 0 36 36" width="16" height="16"><path d="M18 4 L6 14 L2 28 L18 22 L34 28 L30 14 Z" fill="#ffd60a"/><circle cx="18" cy="4" r="2.5" fill="#fff" opacity="0.9"/></svg>
+              TXit Premium активен
+            </a>
+          <% } else { %>
+            <a href="/premium" class="btn premium-btn">
+              <svg viewBox="0 0 36 36" width="16" height="16"><path d="M18 4 L6 14 L2 28 L18 22 L34 28 L30 14 Z" fill="#ffd60a"/><circle cx="18" cy="4" r="2.5" fill="#fff" opacity="0.9"/></svg>
+              Получить TXit Premium
+            </a>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="feed-divider"><%- emojiImg('📝') %> Посты</div>
+
+  <% if (posts.length === 0) { %>
+    <div class="empty-state">
+      <%- emojiImg('🌱','ae empty-state-icon') %>
+      <p>@<%= profileUser.username %> ещё ничего не публиковал</p>
+    </div>
+  <% } else { %>
+    <% posts.forEach(post => { %>
+      <%- include('partials/post-card', { post, likedPostIds, votedPollIds }) %>
+    <% }) %>
+  <% } %>
+</div>
+
+<% if (isOwner) { %>
+<script>
+// ── Аватар ──
+document.getElementById('avatarFileInput').addEventListener('change', function() {
+  var file = this.files[0];
+  if (!file) return;
+  window.TXitCrop.open(file, 1, 'Обрезать аватар', function(dataUrl) {
+    uploadImage('/profile/avatar', { dataUrl: dataUrl }, function(data) {
+      if (data.ok) location.reload();
+    });
+  });
+});
+
+// ── Баннер ──
+var bannerInput = document.getElementById('bannerFileInput');
+if (bannerInput) {
+  bannerInput.addEventListener('change', function() {
+    var file = this.files[0];
+    if (!file) return;
+    window.TXitCrop.open(file, 3, 'Обрезать баннер (3:1)', function(dataUrl) {
+      uploadImage('/profile/banner', { dataUrl: dataUrl }, function(data) {
+        if (data.ok) {
+          document.getElementById('profileBanner').style.backgroundImage = 'url(' + data.banner + ')';
+        }
+      });
+    });
+  });
+}
+
+function uploadImage(url, body, cb) {
+  fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  .then(function(r) { return r.json(); })
+  .then(cb)
+  .catch(function(e) { console.error(e); alert('Ошибка загрузки'); });
+}
+</script>
+<% } %>
+
+<%- include('partials/footer') %>

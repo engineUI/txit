@@ -1,0 +1,155 @@
+<%- include('partials/header') %>
+
+<div class="feed-layout">
+  <div class="settings-page">
+
+    <h1 class="settings-title">Настройки</h1>
+
+    <!-- Тема -->
+    <div class="settings-card">
+      <div class="settings-section-label">Внешний вид</div>
+      <div class="settings-row">
+        <div class="settings-row-info">
+          <div class="settings-row-title">Тема</div>
+          <div class="settings-row-desc">Светлая или тёмная</div>
+        </div>
+        <div class="theme-switcher">
+          <button class="theme-btn" data-theme="dark">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            Тёмная
+          </button>
+          <button class="theme-btn" data-theme="light">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            Светлая
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Фоновые эффекты -->
+    <div class="settings-card">
+      <div class="settings-section-label">Фоновые эффекты</div>
+      <div class="settings-section-desc">Анимация на фоне страницы</div>
+
+      <div class="settings-row settings-row-effect" onclick="setEffect('none')" id="eff-none">
+        <div class="settings-row-info">
+          <div class="settings-row-title">Без эффектов</div>
+          <div class="settings-row-desc">Чистый фон</div>
+        </div>
+        <div class="settings-check" id="check-none"></div>
+      </div>
+
+      <div class="settings-row settings-row-effect" onclick="setEffect('snow')" id="eff-snow">
+        <div class="settings-row-info">
+          <div class="settings-row-title">
+            <%- emojiImg('❄️','ae') %> Снег
+          </div>
+          <div class="settings-row-desc">Падающие снежинки</div>
+        </div>
+        <div class="settings-check" id="check-snow"></div>
+      </div>
+
+      <div class="settings-row settings-row-effect" onclick="setEffect('leaves')" id="eff-leaves">
+        <div class="settings-row-info">
+          <div class="settings-row-title">
+            <%- emojiImg('🍂','ae') %> Листья
+          </div>
+          <div class="settings-row-desc">Осенние листья деревьев</div>
+        </div>
+        <div class="settings-check" id="check-leaves"></div>
+      </div>
+
+      <div class="settings-row settings-row-effect" onclick="setEffect('stars')" id="eff-stars">
+        <div class="settings-row-info">
+          <div class="settings-row-title">
+            <%- emojiImg('✨','ae') %> Звёзды
+          </div>
+          <div class="settings-row-desc">Мерцающие звёзды</div>
+        </div>
+        <div class="settings-check" id="check-stars"></div>
+      </div>
+
+      <div class="settings-row settings-row-effect" onclick="setEffect('bubbles')" id="eff-bubbles">
+        <div class="settings-row-info">
+          <div class="settings-row-title">
+            <%- emojiImg('🫧','ae') %> Пузыри
+          </div>
+          <div class="settings-row-desc">Всплывающие пузырьки</div>
+        </div>
+        <div class="settings-check" id="check-bubbles"></div>
+      </div>
+    </div>
+
+    <!-- Аккаунт -->
+    <% if (currentUser) { %>
+    <div class="settings-card">
+      <div class="settings-section-label">Аккаунт</div>
+
+      <a href="/profile/<%= currentUser.username %>" class="settings-row settings-row-link">
+        <div class="settings-row-info">
+          <div class="settings-row-title"><%- emojiImg('👤','ae') %> Мой профиль</div>
+          <div class="settings-row-desc">@<%= currentUser.username %></div>
+        </div>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="var(--label-tertiary)"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+      </a>
+
+      <a href="/premium" class="settings-row settings-row-link">
+        <div class="settings-row-info">
+          <div class="settings-row-title" style="color:#ffd60a;display:flex;align-items:center;gap:6px">
+            <svg viewBox="0 0 36 36" width="16" height="16"><path d="M18 4 L6 14 L2 28 L18 22 L34 28 L30 14 Z" fill="#ffd60a"/><circle cx="18" cy="4" r="2.5" fill="#fff" opacity="0.9"/><circle cx="6" cy="14" r="2" fill="#fff" opacity="0.8"/><circle cx="30" cy="14" r="2" fill="#fff" opacity="0.8"/></svg>
+            TXit Premium
+          </div>
+          <div class="settings-row-desc"><%= currentUser.isPremium ? '✓ Активен' : 'Не активен' %></div>
+        </div>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="var(--label-tertiary)"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+      </a>
+
+      <form action="/logout" method="POST">
+        <button type="submit" class="settings-row settings-row-danger" style="width:100%;text-align:left;background:none;border:none;cursor:pointer;font-family:var(--font)">
+          <div class="settings-row-info">
+            <div class="settings-row-title" style="color:var(--red)"><%- emojiImg('🚪','ae') %> Выйти из аккаунта</div>
+          </div>
+        </button>
+      </form>
+    </div>
+    <% } %>
+
+  </div>
+</div>
+
+<script>
+// ── Тема ──
+var currentTheme = localStorage.getItem('txit_theme') || 'dark';
+function applyTheme(t) {
+  currentTheme = t;
+  localStorage.setItem('txit_theme', t);
+  document.documentElement.setAttribute('data-theme', t);
+  document.documentElement.classList.toggle('theme-light', t === 'light');
+  document.querySelectorAll('.theme-btn').forEach(function(b) {
+    b.classList.toggle('active', b.dataset.theme === t);
+  });
+}
+document.querySelectorAll('.theme-btn').forEach(function(b) {
+  b.addEventListener('click', function() { applyTheme(b.dataset.theme); });
+});
+applyTheme(currentTheme);
+
+// ── Эффекты ──
+var EFFECTS = ['none','snow','leaves','stars','bubbles'];
+var CHECK_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="var(--accent)"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+
+function setEffect(name) {
+  localStorage.setItem('txit_effect', name);
+  EFFECTS.forEach(function(e) {
+    var check = document.getElementById('check-' + e);
+    var row   = document.getElementById('eff-' + e);
+    if (check) check.innerHTML = e === name ? CHECK_SVG : '';
+    if (row)   row.classList.toggle('settings-row-selected', e === name);
+  });
+  if (window.TXitFX) window.TXitFX.start(name);
+}
+
+setEffect(localStorage.getItem('txit_effect') || 'none');
+</script>
+
+<%- include('partials/footer') %>

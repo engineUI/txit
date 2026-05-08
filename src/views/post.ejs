@@ -1,0 +1,82 @@
+<%- include('partials/header') %>
+
+<div class="feed-layout">
+
+  <div class="back-link">
+    <a href="/" class="btn btn-ghost btn-sm">← Назад</a>
+  </div>
+
+  <%- include('partials/post-card', { post, likedPostIds: new Set(isLiked ? [post.id] : []) }) %>
+
+  <div class="comments-section">
+    <div class="comments-title">
+      <%- emojiImg('💬') %> Комментарии
+      <span style="color:var(--label-tertiary);font-weight:400;font-size:14px;margin-left:4px"><%= post.commentsCount %></span>
+    </div>
+
+    <% if (currentUser) { %>
+      <div class="comment-form">
+        <form action="/posts/<%= post.id %>/comments" method="POST">
+          <div class="comment-compose">
+            <div class="avatar" style="width:34px;height:34px;font-size:14px"><%= currentUser.displayName[0].toUpperCase() %></div>
+            <div class="comment-input-wrap">
+              <textarea
+                name="content"
+                class="compose-input"
+                placeholder="Напиши комментарий..."
+                maxlength="280"
+                rows="2"
+                style="font-size:15px"
+              ></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <button type="button" class="emoji-trigger" title="Эмодзи" aria-label="Выбрать эмодзи">
+                  <img src="https://cdn.jsdelivr.net/npm/emoji-datasource-apple@16.0.0/img/apple/64/1f600.png" alt="😀" class="emoji-trigger-img" />
+                </button>
+                <button type="submit" class="btn btn-primary btn-sm">Ответить</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    <% } else { %>
+      <div style="text-align:center;padding:16px 0 8px">
+        <a href="/login" class="btn btn-ghost btn-sm">Войди чтобы комментировать</a>
+      </div>
+    <% } %>
+
+    <% if (post.comments.length === 0) { %>
+      <div class="empty-state" style="padding:32px 24px">
+        <%- emojiImg('💭', 'ae empty-state-icon') %>
+        <p>Комментариев пока нет</p>
+      </div>
+    <% } else { %>
+      <% post.comments.forEach(comment => { %>
+        <div class="comment-card">
+          <div class="post-header">
+            <a href="/profile/<%= comment.author.username %>" class="post-author">
+              <div class="avatar" style="width:34px;height:34px;font-size:14px"><%= comment.author.displayName[0].toUpperCase() %></div>
+              <div class="author-info">
+                <span class="display-name" style="font-size:14px"><%= comment.author.displayName %></span>
+                <span class="username">@<%= comment.author.username %></span>
+              </div>
+            </a>
+            <span class="post-time">
+              <%= new Date(comment.createdAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) %>
+            </span>
+          </div>
+          <p class="comment-content"><%- renderEmojis(comment.content) %></p>
+          <% if (currentUser && currentUser.id === comment.author.id) { %>
+            <form action="/posts/comments/<%= comment.id %>/delete" method="POST" style="margin-top:8px">
+              <button type="submit" class="action-btn delete-btn" onclick="return confirm('Удалить комментарий?')" style="padding:4px 10px;font-size:13px">
+                <%- emojiImg('🗑️') %> Удалить
+              </button>
+            </form>
+          <% } %>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+
+</div>
+
+<%- include('partials/footer') %>

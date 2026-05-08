@@ -1,0 +1,117 @@
+<%- include('../partials/header') %>
+
+<div class="feed-layout">
+  <div class="admin-header">
+    <h1 class="admin-title">⚙️ Админ панель</h1>
+    <div class="admin-tabs">
+      <a href="/admin" class="admin-tab">Пользователи</a>
+      <a href="/admin/posts" class="admin-tab active">Посты</a>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-section-title">Посты (<%= posts.length %>)</div>
+
+    <% if (posts.length === 0) { %>
+      <div class="empty-state"><p>Нет постов</p></div>
+    <% } else { %>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Автор</th>
+              <th>Контент</th>
+              <th>Просмотры</th>
+              <th>Лайки</th>
+              <th>Комм.</th>
+              <th>Дата</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% posts.forEach(p => { %>
+              <tr>
+                <td class="admin-td-muted"><%= p.id %></td>
+                <td>
+                  <div style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:4px">
+                    <%= p.author.displayName %>
+                    <% if (p.author.isVerified) { %>
+                      <span class="verified-badge" title="Верифицирован">
+                        <svg viewBox="0 0 22 22"><path d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568s-.969.854-1.24 1.44c-.608-.223-1.267-.272-1.902-.14-.635.13-1.22.436-1.69.882-.445.47-.749 1.055-.878 1.688-.13.633-.08 1.29.144 1.896-.587.274-1.087.705-1.443 1.245-.356.54-.555 1.17-.574 1.817.02.647.218 1.276.574 1.817.356.54.856.972 1.443 1.245-.224.606-.274 1.263-.144 1.896.13.634.433 1.218.877 1.688.47.443 1.054.747 1.687.878.633.132 1.29.084 1.897-.136.274.586.705 1.084 1.246 1.439.54.354 1.17.551 1.816.569.647-.016 1.276-.213 1.817-.567s.972-.854 1.245-1.44c.604.239 1.266.296 1.903.164.636-.132 1.22-.447 1.68-.907.46-.46.776-1.044.908-1.681s.075-1.299-.165-1.903c.586-.274 1.084-.705 1.439-1.246.354-.54.551-1.17.569-1.816zM9.662 14.85l-3.429-3.428 1.293-1.302 2.072 2.072 4.4-4.794 1.347 1.246z"/></svg>
+                      </span>
+                    <% } %>
+                  </div>
+                  <div style="color:var(--label-tertiary);font-size:12px">@<%= p.author.username %></div>
+                </td>
+                <td style="max-width:200px">
+                  <div class="admin-post-preview"><%= p.content.slice(0, 80) %><%= p.content.length > 80 ? '…' : '' %></div>
+                </td>
+                <td>
+                  <div class="admin-inline">
+                    <input type="number" class="admin-input" value="<%= p.viewsCount %>" min="0" id="views-<%= p.id %>" style="width:80px" />
+                    <button class="admin-save-btn" onclick="setViews(<%= p.id %>)" title="Сохранить">✓</button>
+                  </div>
+                </td>
+                <td>
+                  <div class="admin-inline">
+                    <input type="number" class="admin-input" value="<%= p.likesCount %>" min="0" id="likes-<%= p.id %>" style="width:80px" />
+                    <button class="admin-save-btn" onclick="setLikes(<%= p.id %>)" title="Сохранить">✓</button>
+                  </div>
+                </td>
+                <td class="admin-td-muted"><%= p.commentsCount %></td>
+                <td class="admin-td-muted" style="font-size:12px;white-space:nowrap">
+                  <%= new Date(p.createdAt).toLocaleDateString('ru-RU', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<script>
+async function setViews(postId) {
+  const input = document.getElementById('views-' + postId);
+  const count = parseInt(input.value);
+  if (isNaN(count) || count < 0) return alert('Введите корректное число');
+  try {
+    const res = await fetch('/admin/posts/' + postId + '/views', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ count }),
+    });
+    const data = await res.json();
+    input.value = data.viewsCount;
+    showToast('Просмотры обновлены');
+  } catch(e) { alert('Ошибка'); }
+}
+
+async function setLikes(postId) {
+  const input = document.getElementById('likes-' + postId);
+  const count = parseInt(input.value);
+  if (isNaN(count) || count < 0) return alert('Введите корректное число');
+  try {
+    const res = await fetch('/admin/posts/' + postId + '/likes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ count }),
+    });
+    const data = await res.json();
+    input.value = data.likesCount;
+    showToast('Лайки обновлены');
+  } catch(e) { alert('Ошибка'); }
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'admin-toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.classList.add('show'), 10);
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 2000);
+}
+</script>
+
+<%- include('../partials/footer') %>

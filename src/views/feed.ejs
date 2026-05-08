@@ -1,0 +1,200 @@
+<%- include('partials/header') %>
+
+<div class="feed-layout">
+  <% if (currentUser) { %>
+    <div class="compose-card">
+      <div class="compose-header">
+        <div class="avatar" style="<%= currentUser.isPremium && currentUser.premiumColor ? 'background:'+currentUser.premiumColor : '' %>">
+          <%= currentUser.displayName[0].toUpperCase() %>
+        </div>
+        <form action="/posts" method="POST" enctype="multipart/form-data" class="compose-form" id="postForm">
+
+          <textarea name="content" class="compose-input" id="composeInput"
+            placeholder="Что происходит?"
+            maxlength="<%= currentUser.isPremium ? 500 : 280 %>"
+            rows="3"></textarea>
+
+          <!-- Превью фото -->
+          <div id="imagePreview" style="display:none;margin:8px 0">
+            <div style="position:relative;display:inline-block">
+              <img id="imagePreviewImg" src="" alt="" style="max-width:100%;max-height:200px;border-radius:12px;display:block"/>
+              <button type="button" onclick="removeImage()" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.7);border:none;color:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center">×</button>
+            </div>
+          </div>
+
+          <!-- Превью рисунка -->
+          <div id="drawingPreview" style="display:none;margin:8px 0">
+            <div style="position:relative;display:inline-block">
+              <img id="drawingPreviewImg" src="" alt="" style="max-width:100%;max-height:200px;border-radius:12px;display:block"/>
+              <button type="button" onclick="removeDrawing()" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.7);border:none;color:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center">×</button>
+            </div>
+          </div>
+
+          <!-- Голосование -->
+          <div id="pollBlock" style="display:none;background:var(--bg-card2);border-radius:14px;padding:14px;margin:8px 0">
+            <div style="font-size:13px;font-weight:600;color:var(--label-tertiary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px">Голосование</div>
+            <input type="text" name="pollQuestion" class="poll-input" placeholder="Вопрос голосования..." maxlength="280" />
+            <input type="text" name="pollOption1" class="poll-input" placeholder="Вариант 1" maxlength="100" />
+            <input type="text" name="pollOption2" class="poll-input" placeholder="Вариант 2" maxlength="100" />
+            <input type="text" name="pollOption3" class="poll-input" placeholder="Вариант 3 (необязательно)" maxlength="100" />
+            <input type="text" name="pollOption4" class="poll-input" placeholder="Вариант 4 (необязательно)" maxlength="100" />
+            <button type="button" onclick="togglePoll()" class="btn btn-ghost btn-sm" style="margin-top:6px">Убрать голосование</button>
+          </div>
+
+          <input type="hidden" name="drawing" id="drawingData" />
+          <input type="file" name="image" id="imageInput" accept="image/*" style="display:none" onchange="previewImage(this)" />
+
+          <div class="compose-footer">
+            <div style="display:flex;align-items:center;gap:4px">
+              <!-- Эмодзи -->
+              <button type="button" class="compose-tool-btn emoji-trigger" data-target="composeInput" title="Эмодзи">
+                <img src="https://cdn.jsdelivr.net/npm/emoji-datasource-apple@16.0.0/img/apple/64/1f600.png" alt="😀" class="emoji-trigger-img"/>
+              </button>
+              <!-- Фото -->
+              <button type="button" class="compose-tool-btn" onclick="document.getElementById('imageInput').click()" title="Прикрепить фото">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+              </button>
+              <!-- Рисование (только Premium) -->
+              <% if (currentUser.isPremium) { %>
+                <button type="button" class="compose-tool-btn" onclick="openDrawing()" title="Нарисовать">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </button>
+                <!-- Голосование (только Premium) -->
+                <button type="button" class="compose-tool-btn" onclick="togglePoll()" title="Голосование">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                </button>
+              <% } %>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="char-counter" id="charCounter"><%= currentUser.isPremium ? 500 : 280 %></span>
+              <button type="submit" class="btn btn-primary btn-sm">Опубликовать</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  <% } %>
+
+  <% if (posts.length === 0) { %>
+    <div class="empty-state">
+      <%- emojiImg('✨','ae empty-state-icon') %>
+      <p style="font-weight:600;font-size:18px;color:var(--label);margin-bottom:6px">Пока тихо</p>
+      <p>Будь первым — опубликуй что-нибудь!</p>
+    </div>
+  <% } else { %>
+    <% posts.forEach(post => { %>
+      <%- include('partials/post-card', { post, likedPostIds, votedPollIds }) %>
+    <% }) %>
+  <% } %>
+</div>
+
+<!-- Модалка рисования -->
+<div id="drawModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.85);align-items:center;justify-content:center">
+  <div style="background:var(--bg-card);border-radius:20px;padding:20px;width:min(520px,95vw)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <span style="font-weight:700;font-size:17px">Рисование</span>
+      <button onclick="closeDrawing()" style="background:none;border:none;color:var(--label-tertiary);font-size:22px;cursor:pointer">×</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+      <% ['#ffffff','#ff453a','#ff9f0a','#ffd60a','#30d158','#0a84ff','#bf5af2','#ff375f'].forEach(c => { %>
+        <button type="button" onclick="setDrawColor('<%= c %>')" style="width:28px;height:28px;border-radius:50%;background:<%= c %>;border:2px solid transparent;cursor:pointer" class="draw-color-btn" data-color="<%= c %>"></button>
+      <% }) %>
+      <input type="range" id="brushSize" min="2" max="40" value="6" style="width:100px;accent-color:var(--accent)">
+      <button type="button" onclick="clearCanvas()" class="btn btn-ghost btn-sm">Очистить</button>
+    </div>
+    <canvas id="drawCanvas" width="480" height="300"
+      style="background:#1c1c1e;border-radius:12px;cursor:crosshair;touch-action:none;width:100%;display:block"></canvas>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+      <button onclick="closeDrawing()" class="btn btn-ghost btn-sm">Отмена</button>
+      <button onclick="saveDrawing()" class="btn btn-primary btn-sm">Добавить в пост</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Фото ──
+function previewImage(input) {
+  if (!input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('imagePreviewImg').src = e.target.result;
+    document.getElementById('imagePreview').style.display = '';
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+function removeImage() {
+  document.getElementById('imageInput').value = '';
+  document.getElementById('imagePreview').style.display = 'none';
+}
+
+// ── Рисование ──
+let drawColor = '#ffffff', isDrawing = false, lastX = 0, lastY = 0;
+const modal = document.getElementById('drawModal');
+const canvas = document.getElementById('drawCanvas');
+const ctx = canvas ? canvas.getContext('2d') : null;
+
+function openDrawing() { modal.style.display = 'flex'; }
+function closeDrawing() { modal.style.display = 'none'; }
+function clearCanvas() { if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height); }
+function setDrawColor(c) {
+  drawColor = c;
+  document.querySelectorAll('.draw-color-btn').forEach(b => {
+    b.style.borderColor = b.dataset.color === c ? '#fff' : 'transparent';
+  });
+}
+function saveDrawing() {
+  const data = canvas.toDataURL('image/png');
+  document.getElementById('drawingData').value = data;
+  document.getElementById('drawingPreviewImg').src = data;
+  document.getElementById('drawingPreview').style.display = '';
+  closeDrawing();
+}
+function removeDrawing() {
+  document.getElementById('drawingData').value = '';
+  document.getElementById('drawingPreview').style.display = 'none';
+}
+
+if (ctx) {
+  function getPos(e) {
+    const r = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / r.width;
+    const scaleY = canvas.height / r.height;
+    const src = e.touches ? e.touches[0] : e;
+    return [(src.clientX - r.left) * scaleX, (src.clientY - r.top) * scaleY];
+  }
+  function startDraw(e) {
+    e.preventDefault(); isDrawing = true;
+    [lastX, lastY] = getPos(e);
+  }
+  function draw(e) {
+    if (!isDrawing) return; e.preventDefault();
+    const [x, y] = getPos(e);
+    const size = parseInt(document.getElementById('brushSize').value);
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(x, y);
+    ctx.strokeStyle = drawColor;
+    ctx.lineWidth = size;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    [lastX, lastY] = [x, y];
+  }
+  function stopDraw() { isDrawing = false; }
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', draw);
+  canvas.addEventListener('mouseup', stopDraw);
+  canvas.addEventListener('mouseleave', stopDraw);
+  canvas.addEventListener('touchstart', startDraw, { passive: false });
+  canvas.addEventListener('touchmove', draw, { passive: false });
+  canvas.addEventListener('touchend', stopDraw);
+}
+
+// ── Голосование ──
+function togglePoll() {
+  const b = document.getElementById('pollBlock');
+  b.style.display = b.style.display === 'none' ? '' : 'none';
+}
+</script>
+
+<%- include('partials/footer') %>

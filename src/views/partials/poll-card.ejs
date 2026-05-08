@@ -1,0 +1,27 @@
+<% if (post.poll) { %>
+  <% const poll = post.poll; %>
+  <% const myVote = votedPollIds && votedPollIds[poll.id]; %>
+  <% const total = poll.options.reduce((s,o) => s + o.votes, 0); %>
+  <div class="poll-block" data-poll-id="<%= poll.id %>">
+    <div class="poll-question"><%= poll.question %></div>
+    <% poll.options.forEach(opt => { %>
+      <% const pct = total ? Math.round(opt.votes / total * 100) : 0; %>
+      <% if (myVote) { %>
+        <div class="poll-result <%= myVote === opt.id ? 'poll-result-voted' : '' %>">
+          <div class="poll-result-bar" style="width:<%= pct %>%"></div>
+          <div class="poll-result-text">
+            <span><%= opt.text %></span>
+            <span class="poll-pct"><%= pct %>%</span>
+          </div>
+        </div>
+      <% } else if (currentUser) { %>
+        <button class="poll-option-btn" onclick="votePoll(<%= poll.id %>, <%= opt.id %>, this)">
+          <%= opt.text %>
+        </button>
+      <% } else { %>
+        <a href="/login" class="poll-option-btn"><%= opt.text %></a>
+      <% } %>
+    <% }) %>
+    <div class="poll-meta"><%= total %> голос<%= total === 1 ? '' : total >= 2 && total <= 4 ? 'а' : 'ов' %></div>
+  </div>
+<% } %>
